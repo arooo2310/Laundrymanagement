@@ -1,0 +1,83 @@
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id           String    @id @default(cuid())
+  name         String
+  phone        String
+  email        String    @unique
+  roomNumber   String
+  passwordHash String
+  role         String    @default("student") // "student" | "admin"
+  tokens       Int       @default(3)
+  createdAt    DateTime  @default(now())
+
+  bookings     Booking[]
+  issues       Issue[]
+  notices      Notice[]
+}
+
+model Machine {
+  id        String    @id // e.g. "M1", "M2"
+  name      String
+  location  String
+  capacity  String
+  status    String    @default("active") // "active" | "out_of_order" | "clothes_inside"
+  issueNote String?
+  issues    Int       @default(0)
+
+  bookings  Booking[]
+  issueList Issue[]
+}
+
+model Booking {
+  id         String   @id @default(cuid())
+  machineId  String
+  userId     String
+  washType   String   // "quick" | "normal" | "heavy"
+  date       String   // "YYYY-MM-DD"
+  startTime  String   // "HH:mm"
+  endTime    String   // "HH:mm"
+  status     String   @default("confirmed") // "confirmed" | "completed" | "cancelled" | "clothes_left"
+  paidAmount Int
+  createdAt  DateTime @default(now())
+
+  machine    Machine  @relation(fields: [machineId], references: [id])
+  user       User     @relation(fields: [userId], references: [id])
+
+  @@index([machineId, date])
+}
+
+model Issue {
+  id          String   @id @default(cuid())
+  machineId   String?
+  userId      String
+  category    String
+  title       String
+  description String
+  urgency     String   @default("medium") // "low" | "medium" | "high"
+  status      String   @default("Reported") // "Reported" | "In Progress" | "Resolved"
+  adminNote   String?
+  createdAt   DateTime @default(now())
+
+  machine     Machine? @relation(fields: [machineId], references: [id])
+  user        User     @relation(fields: [userId], references: [id])
+}
+
+model Notice {
+  id        String   @id @default(cuid())
+  title     String
+  message   String
+  priority  String   @default("normal") // "urgent" | "high" | "normal" | "info"
+  badge     String
+  authorId  String
+  createdAt DateTime @default(now())
+
+  author    User     @relation(fields: [authorId], references: [id])
+}

@@ -1,0 +1,132 @@
+### 1. Health Check
+GET http://localhost:5000/api/health
+
+### 2. Login as Student (Aarav C-105)
+# @name loginStudent
+POST http://localhost:5000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "aarav@hostel.edu",
+  "password": "password123"
+}
+
+### 3. Login as Admin (Warden Ramanathan)
+# @name loginAdmin
+POST http://localhost:5000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "warden@hostel.edu",
+  "password": "admin123"
+}
+
+### 4. Get Current User (/auth/me)
+GET http://localhost:5000/api/auth/me
+Authorization: Bearer {{token}}
+
+### 5. Register New Student
+POST http://localhost:5000/api/auth/register
+Content-Type: application/json
+
+{
+  "name": "Karthik Verma",
+  "phone": "9876543299",
+  "email": "karthik@hostel.edu",
+  "roomNumber": "C-208",
+  "password": "password123"
+}
+
+### 6. Get All Machines
+GET http://localhost:5000/api/machines
+
+### 7. Toggle Machine Status (Admin)
+PATCH http://localhost:5000/api/machines/M3
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "status": "active",
+  "issueNote": "Motor belt replaced by technician."
+}
+
+### 8. Get Bookings for Today
+GET http://localhost:5000/api/bookings?machineId=M1
+
+### 9. Create Valid Booking on M1 (e.g. 11:00)
+POST http://localhost:5000/api/bookings
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "machineId": "M1",
+  "washType": "quick",
+  "date": "2026-11-05",
+  "startTime": "11:00"
+}
+
+### 10. Attempt Overlapping Booking on M1 (11:15 - Expected 409 Conflict!)
+POST http://localhost:5000/api/bookings
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "machineId": "M1",
+  "washType": "normal",
+  "date": "2026-11-05",
+  "startTime": "11:15"
+}
+
+### 11. Cancel Booking
+PATCH http://localhost:5000/api/bookings/{{bookingId}}/cancel
+Authorization: Bearer {{token}}
+
+### 12. Get Notices
+GET http://localhost:5000/api/notices
+
+### 13. Create Notice (Admin)
+POST http://localhost:5000/api/notices
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "title": "Water Tank Cleaning Notice",
+  "message": "Water tank cleaning on terrace scheduled for Wednesday 2 PM.",
+  "priority": "normal",
+  "badge": "Hostel Notice"
+}
+
+### 14. Get Issues
+GET http://localhost:5000/api/issues
+Authorization: Bearer {{token}}
+
+### 15. Create Issue
+POST http://localhost:5000/api/issues
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "machineId": "M2",
+  "category": "Broken Drum / Motor Stuck",
+  "title": "Machine 2 making loud vibrating noise",
+  "description": "During high speed spin, machine shakes vigorously.",
+  "urgency": "medium"
+}
+
+### 16. Update Issue Status (Admin)
+PATCH http://localhost:5000/api/issues/{{issueId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "status": "Resolved",
+  "adminNote": "Inspection completed. Stabilizer pads replaced."
+}
+
+### 17. Get Current User's Bookings
+GET http://localhost:5000/api/bookings/mine
+Authorization: Bearer {{token}}
+
+### 18. Delete Notice (Admin)
+DELETE http://localhost:5000/api/notices/{{noticeId}}
+Authorization: Bearer {{adminToken}}
